@@ -11,11 +11,34 @@ services:
     restart: unless-stopped
     volumes:
       - ./vpn/wg0.conf:/config/wg0.conf:ro
+    healthcheck:
+      # healthy once traffic to the internet is routed through the tunnel
+      test: ["CMD-SHELL", "ip route get 1.1.1.1 | grep -q 'dev wg0'"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  killswitch:
+    image: ghcr.io/linuxserver/wireguard
+    container_name: killswitch
+    network_mode: service:vpn
+    cap_add:
+      - NET_ADMIN
+    entrypoint: ["/bin/sh", "/vpn-killswitch.sh"]
+    restart: "no"
+    volumes:
+      - ./vpn-killswitch.sh:/vpn-killswitch.sh:ro
+    depends_on:
+      vpn:
+        condition: service_healthy
 
   browser:
     container_name: browser
     image: ghcr.io/mtzanidakis/vpnbrowser
     network_mode: service:vpn
+    depends_on:
+      killswitch:
+        condition: service_completed_successfully
     environment:
       - XDG_RUNTIME_DIR=/tmp
       - WAYLAND_DISPLAY=${WAYLAND_DISPLAY}
