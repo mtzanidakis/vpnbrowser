@@ -32,7 +32,7 @@ Firefox starts in a private window, with these settings locked in `browser/mozil
 - Linux with Docker and the Compose plugin (`docker compose`)
 - A **Wayland** session (`WAYLAND_DISPLAY` and `XDG_RUNTIME_DIR` set). X11 is not supported.
 - `/dev/dri` for GPU acceleration (Intel and Mesa VA-API drivers are included)
-- A PulseAudio-compatible socket at `/tmp/pulseaudio.socket` for audio (see [Audio](#audio))
+- PipeWire (with `pipewire-pulse`) or PulseAudio for sound (see [Audio](#audio))
 - A WireGuard config from your VPN provider
 
 ## Quick start
@@ -71,11 +71,7 @@ If the tunnel goes down later, the browser loses connectivity instead of leaking
 
 ## Audio
 
-The browser connects to the host's sound server through `/tmp/pulseaudio.socket`. Create that socket on the host before starting (works with PulseAudio and PipeWire's `pipewire-pulse`):
-
-```bash
-pactl load-module module-native-protocol-unix socket=/tmp/pulseaudio.socket
-```
+Firefox plays sound through the PulseAudio protocol. The container has only the client library (`libpulse`), no sound server. It connects to your host's server through the standard socket at `$XDG_RUNTIME_DIR/pulse/native`, which both PipeWire's `pipewire-pulse` and PulseAudio provide by default, so there is nothing to set up.
 
 ## Firefox profile
 

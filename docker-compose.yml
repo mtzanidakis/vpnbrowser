@@ -42,11 +42,10 @@ services:
     environment:
       - XDG_RUNTIME_DIR=/tmp
       - WAYLAND_DISPLAY=${WAYLAND_DISPLAY}
-      - PULSE_SERVER=unix:/tmp/pulseaudio.socket
-      - PULSE_COOKIE=/tmp/pulseaudio.cookie
+      - PULSE_SERVER=unix:/tmp/pulse/native
     devices:
       - /dev/dri:/dev/dri
     volumes:
       - $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY:/tmp/$WAYLAND_DISPLAY
-      - /tmp/pulseaudio.socket:/tmp/pulseaudio.socket
+      - $XDG_RUNTIME_DIR/pulse/native:/tmp/pulse/native
       - ./shared:/shared
